@@ -61,8 +61,7 @@ int main() {
       
             
             long long dist_x = std::max(std::abs(node.x - min_x), std::abs(node.x - max_x));
-            long long height = node.y_max - node.y_min; // Altura interna de esta columna
-            
+            long long height = node.y_max - node.y_min; 
          
             long long area_ancho = dist_x * (node.y_max - node.y_min);
             
