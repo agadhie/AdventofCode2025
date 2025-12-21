@@ -3,78 +3,80 @@
 #include <string>
 #include <set>
 #include <fstream>
-#include <stack>
 
 using namespace std;
 
-// Estructura para las coordenadas
-struct Pos {
+struct NodoSplitter {
     int r, c;
-    bool operator<(const Pos& o) const {
-        return (r != o.r) ? r < o.r : c < o.c;
+    NodoSplitter *izq, *der;
+
+    NodoSplitter(int fila, int col) : r(fila), c(col), izq(nullptr), der(nullptr) {}
+};
+
+class LaboratorioTree {
+public:
+    vector<string> grid;
+    set<pair<int, int>> visitados; 
+    int filas, columnas;
+
+    LaboratorioTree(vector<string> g) : grid(g) {
+        filas = grid.size();
+        columnas = (filas > 0) ? grid[0].size() : 0;
+    }
+
+    NodoSplitter* construirTrayectoria(int fila_inicio, int col) {
+        if (col < 0 || col >= columnas || fila_inicio >= filas) return nullptr;
+
+        for (int r = fila_inicio; r < filas; ++r) {
+            if (grid[r][col] == '^') {
+                if (visitados.count({r, col})) return nullptr;
+                
+                visitados.insert({r, col});
+                NodoSplitter* nuevoNodo = new NodoSplitter(r, col);
+
+                nuevoNodo->izq = construirTrayectoria(r + 1, col - 1);
+                nuevoNodo->der = construirTrayectoria(r + 1, col + 1);
+
+                return nuevoNodo; 
+            }
+        }
+        return nullptr; 
+    }
+    int contarNodos() {
+        return visitados.size();
     }
 };
 
-// Usamos una pila manual en lugar de recursión para evitar el "Illegal Instruction"
-// Esto sigue la lógica de Divide y Vencerás pero gestiona la memoria en el Heap.
-void resolver_tachyon() {
-    ifstream file("input");
-    vector<string> grid;
+int main() {
+    ifstream archivo("input.txt");
+    vector<string> mapa;
     string linea;
 
-    while (getline(file, linea)) {
-        if (!linea.empty()) grid.push_back(linea);
-    }
-    file.close();
-
-    if (grid.empty()) return;
-
-    int filas = grid.size();
-    int columnas = grid[0].size();
-    set<Pos> splitters_golpeados;
-
-    // Pila para procesar los rayos (Simulación de recursión)
-    struct Rayo { int fila; int col; };
-    stack<Rayo> rayos;
-
-    // 1. Encontrar inicio 'S'
-    int s_col = -1;
-    for (int j = 0; j < columnas; ++j) {
-        if (grid[0][j] == 'S') { s_col = j; break; }
+    if (!archivo.is_open()) {
+        cerr << "Error al abrir input.txt" << endl;
+        return 1;
     }
 
-    if (s_col != -1) rayos.push({1, s_col});
+    while (getline(archivo, linea)) {
+        if (!linea.empty()) mapa.push_back(linea);
+    }
+    archivo.close();
 
-    // 2. Procesar rayos (Bucle principal)
-    while (!rayos.empty()) {
-        Rayo actual = rayos.top();
-        rayos.pop();
-
-        if (actual.col < 0 || actual.col >= columnas) continue;
-
-        // El rayo viaja hacia abajo
-        for (int r = actual.fila; r < filas; ++r) {
-            if (grid[r][actual.col] == '^') {
-                Pos p = {r, actual.col};
-               
-                // Si es un splitter nuevo, dividimos el problema
-                if (splitters_golpeados.find(p) == splitters_golpeados.end()) {
-                    splitters_golpeados.insert(p);
-                   
-                    // DIVIDE: Añadimos dos nuevos subproblemas a la pila
-                    rayos.push({r + 1, actual.col - 1});
-                    rayos.push({r + 1, actual.col + 1});
-                }
-                // VENCER: Este rayo termina aquí
-                break;
-            }
+    LaboratorioTree lab(mapa);
+    
+    int col_s = -1;
+    for (int j = 0; j < lab.columnas; ++j) {
+        if (mapa[0][j] == 'S') {
+            col_s = j;
+            break;
         }
     }
 
-    cout << "Total de veces que el rayo se divide: " << splitters_golpeados.size() << endl;
-}
+    if (col_s != -1) {
+        lab.construirTrayectoria(1, col_s);
+    }
 
-int main() {
-    resolver_tachyon();
+    cout << "Total de splitters activados (nodos del árbol): " << lab.contarNodos() << endl;
+
     return 0;
 }
