@@ -2,6 +2,7 @@
 #include <vector>
 #include <string>
 #include <algorithm>
+#include <fstream>
 #include <cstdio>
 
 const int HASH_SIZE = 10007;
@@ -34,44 +35,53 @@ struct ManualHashTable {
 
 int main() {
     ManualHashTable ht;
-    std::string line;
-    
-    long long min_x = 2e18, max_x = -2e18;
-    long long min_y = 2e18, max_y = -2e18;
+    std::ifstream archivo("input1.txt"); 
 
-    while (std::getline(std::cin, line)) {
-        if (line.empty()) continue;
-        for(char &c : line) if (c == ',') c = ' ';
-        
+    if (!archivo.is_open()) {
+        std::cerr << "Error: No se pudo abrir input.txt" << std::endl;
+        return 1;
+    }
+
+    std::string linea;
+    long long global_min_x = 2e18, global_max_x = -2e18;
+
+    while (std::getline(archivo, linea)) {
+        if (linea.empty()) continue;
+
+        for (char &c : linea) {
+            if (c == ',' || c == ';' || c == ':') c = ' ';
+        }
+
         long long x, y;
-        if (std::sscanf(line.c_str(), "%lld %lld", &x, &y) == 2) {
+        if (std::sscanf(linea.c_str(), "%lld %lld", &x, &y) == 2) {
             ht.insert(x, y);
-            if (x < min_x) min_x = x;
-            if (x > max_x) max_x = x;
-            if (y < min_y) min_y = y;
-            if (y > max_y) max_y = y;
+            if (x < global_min_x) global_min_x = x;
+            if (x > global_max_x) global_max_x = x;
+        }
+    }
+    archivo.close();
+
+    std::vector<Node*> all_nodes;
+    for (int i = 0; i < HASH_SIZE; ++i) {
+        for (size_t j = 0; j < ht.buckets[i].size(); ++j) {
+            all_nodes.push_back(&ht.buckets[i][j]);
         }
     }
 
     long long max_area = 0;
-
- 
-    for (int i = 0; i < HASH_SIZE; ++i) {
-        for (auto &node : ht.buckets[i]) {
-      
+    for (size_t i = 0; i < all_nodes.size(); ++i) {
+        for (size_t j = i + 1; j < all_nodes.size(); ++j) {
+            long long width = std::abs(all_nodes[i]->x - all_nodes[j]->x);
             
-            long long dist_x = std::max(std::abs(node.x - min_x), std::abs(node.x - max_x));
-            long long height = node.y_max - node.y_min; 
-         
-            long long area_ancho = dist_x * (node.y_max - node.y_min);
+            long long h1 = std::abs(all_nodes[i]->y_max - all_nodes[j]->y_min);
+            long long h2 = std::abs(all_nodes[i]->y_min - all_nodes[j]->y_max);
             
-            long long area_alto1 = std::abs(node.x - min_x) * std::max(std::abs(node.y_max - min_y), std::abs(node.y_min - max_y));
-            long long area_alto2 = std::abs(node.x - max_x) * std::max(std::abs(node.y_max - min_y), std::abs(node.y_min - max_y));
-
-            max_area = std::max({max_area, area_ancho, area_alto1, area_alto2});
+            long long area = width * std::max(h1, h2);
+            if (area > max_area) max_area = area;
         }
     }
 
     std::cout << "Resultado final: " << max_area << std::endl;
+
     return 0;
 }
