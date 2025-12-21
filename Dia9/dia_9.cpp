@@ -1,17 +1,43 @@
 #include <iostream>
 #include <vector>
 #include <string>
-#include <unordered_map>
 #include <algorithm>
+#include <cstdio>
+
+const int HASH_SIZE = 10007;
+
+struct Node {
+    long long x;
+    long long y_min;
+    long long y_max;
+};
+
+struct ManualHashTable {
+    std::vector<Node> buckets[HASH_SIZE];
+
+    int hash_function(long long x) {
+        return std::abs(x) % HASH_SIZE;
+    }
+
+    void insert(long long x, long long y) {
+        int index = hash_function(x);
+        for (auto &node : buckets[index]) {
+            if (node.x == x) {
+                if (y < node.y_min) node.y_min = y;
+                if (y > node.y_max) node.y_max = y;
+                return;
+            }
+        }
+        buckets[index].push_back({x, y, y});
+    }
+};
 
 int main() {
-    // TABLA HASH: Agrupamos los puntos por su coordenada X
-    // Clave: coordenada X
-    // Valor: Lista de todas las Y que existen en esa X
-    std::unordered_map<long long, std::vector<long long>> hash_table;
-    
+    ManualHashTable ht;
     std::string line;
-    int total_points = 0;
+    
+    long long min_x = 2e18, max_x = -2e18;
+    long long min_y = 2e18, max_y = -2e18;
 
     while (std::getline(std::cin, line)) {
         if (line.empty()) continue;
@@ -19,36 +45,31 @@ int main() {
         
         long long x, y;
         if (std::sscanf(line.c_str(), "%lld %lld", &x, &y) == 2) {
-            hash_table[x].push_back(y);
-            total_points++;
+            ht.insert(x, y);
+            if (x < min_x) min_x = x;
+            if (x > max_x) max_x = x;
+            if (y < min_y) min_y = y;
+            if (y > max_y) max_y = y;
         }
     }
 
-    std::cerr << "Puntos leídos: " << total_points << std::endl;
-    std::cerr << "Columnas en la tabla hash: " << hash_table.size() << std::endl;
-
     long long max_area = 0;
 
-    // Extraemos las claves (las X únicas) de la tabla hash
-    std::vector<long long> keys;
-    for (auto const& [x, y_list] : hash_table) {
-        keys.push_back(x);
-    }
+ 
+    for (int i = 0; i < HASH_SIZE; ++i) {
+        for (auto &node : ht.buckets[i]) {
+      
+            
+            long long dist_x = std::max(std::abs(node.x - min_x), std::abs(node.x - max_x));
+            long long height = node.y_max - node.y_min; // Altura interna de esta columna
+            
+         
+            long long area_ancho = dist_x * (node.y_max - node.y_min);
+            
+            long long area_alto1 = std::abs(node.x - min_x) * std::max(std::abs(node.y_max - min_y), std::abs(node.y_min - max_y));
+            long long area_alto2 = std::abs(node.x - max_x) * std::max(std::abs(node.y_max - min_y), std::abs(node.y_min - max_y));
 
-    // Comparamos columnas (X1 y X2) sacadas de la tabla hash
-    for (size_t i = 0; i < keys.size(); ++i) {
-        for (size_t j = i + 1; j < keys.size(); ++j) {
-            long long x1 = keys[i];
-            long long x2 = keys[j];
-            long long width = std::abs(x1 - x2);
-
-            // Accedemos a las listas de Y en O(1) usando la tabla hash
-            for (long long y1 : hash_table[x1]) {
-                for (long long y2 : hash_table[x2]) {
-                    long long area = width * std::abs(y1 - y2);
-                    if (area > max_area) max_area = area;
-                }
-            }
+            max_area = std::max({max_area, area_ancho, area_alto1, area_alto2});
         }
     }
 
