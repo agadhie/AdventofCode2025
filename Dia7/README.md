@@ -1,33 +1,41 @@
-El código utiliza un enfoque iterativo con una pila, o stack, para implementar la lógica de Divide y Vencerás, apoyándose en una Estructura Hash para la memoria.
+Para la resolución del Día 7 (Laboratories) se ha utilizado la técnica de Árboles, ya que el comportamiento del rayo de taquiones imita perfectamente la estructura de datos de un Árbol Binario.
 
-1. La Estructura de Datos (Pos y set)
+El problema se divide de la siguinete forma:
 
-Guarda las posiciones (fila, columna) de los splitters (^) que el rayo activa.
+1. El Concepto del Árbol de Decisiones
+En este problema, cada vez que un rayo golpea un divisor (^), el camino se divide. Podemos visualizarlo así:
 
-De esta forma, se evita el trabajo infinito. Si dos rayos distintos golpean el mismo ^, el programa solo lo procesa la primera vez. Esto optimiza el tiempo de ejecución de manera drástica.
+La Raíz: Es el punto de entrada S.
 
-2. El "Motor" del Algoritmo: La Pila
-Aquí es donde aplicamos la esencia del Divide y Vencerás.
+Los Nodos: Cada ^ alcanzado es un nodo del árbol.
 
-El Rayo inicial: Ponemos el primer rayo (el que sale de S) en la pila.
+Las Ramas: Son los rayos de luz que viajan entre los divisores. Como cada divisor crea exactamente dos rayos (izquierda y derecha), el resultado es un Árbol Binario.
 
-El Bucle while: Mientras haya rayos por procesar, sacamos uno de la pila y lo seguimos hacia abajo.
+2. La Estrategia: Divide y Vencerás
+Para construir este árbol, utilizamos una función recursiva llamada construirTrayectoria. La lógica se basa en tres pasos:
 
-La División del Problema:
+Exploración (Hacia abajo): El algoritmo recibe una coordenada de inicio y "baja" por esa misma columna hasta que encuentra un símbolo ^.
 
-Cuando un rayo encuentra un ^, ese problema "muere" (el rayo original se detiene).
+División (Divide): Al encontrar un ^, el problema original ("seguir un rayo") se detiene y se divide en dos problemas más pequeños:
 
-Inmediatamente, el problema se divide en dos nuevos rayos independientes: uno a la izquierda (col - 1) y otro a la derecha (col + 1).
+Lanzar un rayo desde la posición (fila+1, columna-1).
 
-Estos nuevos rayos se añaden a la pila para ser resueltos más tarde.
+Lanzar un rayo desde la posición (fila+1, columna+1).
 
-3. El Recorrido del Rayo (for loop)
-Dentro de cada paso del algoritmo:
+Unión (Vencer): Cada una de estas ramas devuelve su propio "sub-árbol", que se conecta al nodo actual como hijo izquierdo o derecho.
 
-Tomamos la columna donde está el rayo.
+3. El Rol de la Estructura Hash (std::set)
+Aunque el problema se resuelve con árboles, hemos incluido un Set de coordenadas (Estructura Hash) por una razón crítica: la eficiencia.
 
-Bajamos fila por fila (r++).
+Evitar bucles infinitos: Si el diseño del laboratorio permitiera que dos rayos se cruzaran y golpearan el mismo ^, el programa podría entrar en un bucle o contar dos veces lo mismo.
 
-Ignoramos los puntos . (espacio vacío).
+Control de visitas: Antes de crear un nuevo nodo en el árbol, consultamos el Set: "¿Ya hemos activado este divisor antes?". Si la respuesta es sí, esa rama del árbol se corta inmediatamente (return nullptr), ahorrando memoria y tiempo de procesamiento.
 
-Si salimos del mapa por abajo sin tocar nada, ese rayo simplemente desaparece.
+4. Flujo de Ejecución en el Código C++
+Lectura: Cargamos el archivo en un vector<string> (una rejilla de texto).
+
+Búsqueda Inicial: Localizamos la columna donde está la S en la fila 0.
+
+Crecimiento: Llamamos a la función recursiva. El árbol comienza a "crecer" hacia abajo, ramificándose cada vez que toca un ^.
+
+Conteo: Al final, simplemente contamos cuántos elementos únicos hay en nuestro Set de "visitados", lo que nos da el número total de splitters activados.
