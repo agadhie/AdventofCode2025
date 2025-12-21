@@ -1,4 +1,4 @@
-# AdventofCode2025ç
+# AdventofCode2025
 
 <p align="center">
   <img src="images/aoc_banner.png" alt="Advent of Code" width="800"/>
