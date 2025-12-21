@@ -19,5 +19,5 @@
 ### Días a entregar:
 - [Día 4](Dia4) ⇒ Grafos  
 - [Día 7](Dia7) ⇒ DyV
-  
+- [Día 9](Dia9) ⇒ Tabla Hash
 ---
