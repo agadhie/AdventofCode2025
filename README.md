@@ -18,5 +18,6 @@
 
 ### Días a entregar:
 - [Día 4](Dia4) ⇒ Grafos  
-
+- [Día 7](Dia7) ⇒ DyV
+  
 ---
