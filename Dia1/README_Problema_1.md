@@ -7,7 +7,7 @@ Cada línea instruye un movimiento:
 Lx → movimiento hacia la izquierda (resta)
 Rx → movimiento hacia la derecha (suma)
 
-    Solución sin recursividad:
+    Solución sin recursividad O(n):
 
 Como el dial es circular, usamos:
 pos = (pos ± pasos) mod 100
